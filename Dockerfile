@@ -15,7 +15,11 @@ RUN pip install -i ${PIP_INDEX_URL} -r requirements.txt
 
 COPY app ./app
 COPY web ./web
+COPY alembic ./alembic
+COPY alembic.ini .
+COPY scripts/migrate.py ./scripts/migrate.py
 
 EXPOSE 8000
 
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# 启动前先做迁移守卫（新库建表 / 存量库 stamp baseline / 已迁移的增量升级），再起服务
+CMD ["sh", "-c", "python scripts/migrate.py && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"]

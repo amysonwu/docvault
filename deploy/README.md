@@ -84,6 +84,22 @@ docker compose down                   # 停止（数据卷保留）
 docker compose down -v                # 连数据一起删（慎用）
 ```
 
+## 升级与数据库迁移
+
+应用镜像启动时会先跑迁移守卫（`scripts/migrate.py`）再起服务：
+
+- 全新数据库：按迁移链（Alembic）建全部表
+- 从 0.1.0 及更早版本升级的存量库：首次启动自动对齐 baseline，不改动任何数据
+- 之后每个版本的表结构变更随镜像升级自动执行，无需手工跑 SQL
+
+手动执行迁移（如需在升级前确认）：
+
+```bash
+docker compose exec app python scripts/migrate.py
+```
+
+备份建议放在升级前：`../data` + 数据库卷（见上）恢复即可回滚到升级前状态。
+
 ## 迁移到另一台主机
 
 1. 目标机装 Docker；
